@@ -1,0 +1,16 @@
+## Interface: 30300
+## Title: ParagonUI
+## Notes: Client-side interface for Paragon-Anniversary system.
+## OptionalDeps: AIO
+
+# Libs
+lib\c_timer.lua
+lib\smallfolk.lua
+lib\CMH.lua
+
+# Retail Template
+Templates\UITemplate2X.xml
+
+# UI Modules
+Paragon\UIParagon.xml
+Paragon\ParagonExpBar.xml
