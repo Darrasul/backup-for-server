@@ -433,6 +433,9 @@ function TransmogrificationHandler.ApplyTransmog(player, slot, itemEntry)
 	ApplyPlayerOrBotTransmog(player)
 end
 
+local function DelayedMapChangeTransmog(eventId, delay, repeats, player)
+    ApplyPlayerOrBotTransmog(player)
+end
 
 
 -- ============================================================================
@@ -448,8 +451,9 @@ RegisterPlayerEvent(3, Transmog_OnCharacterLogin)  -- PLAYER_EVENT_ON_LOGIN
 
 -- Важнейшее событие для playerbots (загружает их трансмог при вызове на карту)
 RegisterPlayerEvent(28, function(event, player)
-    if player and player:IsInWorld() then
-        ApplyPlayerOrBotTransmog(player)
+    if player then
+        -- Даем серверу 1 секунду на полную сборку и выгрузку инвентаря
+        player:RegisterEvent(DelayedMapChangeTransmog, 1000, 1)
     end
 end) -- PLAYER_EVENT_ON_MAP_CHANGE
 
