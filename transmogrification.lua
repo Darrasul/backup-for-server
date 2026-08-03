@@ -222,6 +222,8 @@ end
 
 function TransmogrificationHandler.LootItemLocale(player, item, count, locale)
 	local accountGUID = player:GetAccountId()
+	if player.IsBot and player:IsBot() then return end
+	if not player or not player:IsInWorld() then return end
 	local itemID, itemTemplate
 	
 	if type(item) == "number" then
@@ -356,8 +358,6 @@ function TransmogrificationHandler.SetSearchCurrentSlotItemIDs(player, slot, pag
 	AIO.Handle(player, "TransmogrificationServer", "InitTab", currentSlotItemIDs, page, hasMorePages)
 end
 
-
-
 function TransmogrificationHandler.SetEquipmentTransmogInfo(player, slot, currentSlotTooltip)
 	local playerGUID = player:GetGUIDLow()
 	local transmog = CharDBQuery("SELECT COUNT(item) FROM character_transmog WHERE player_guid = "..playerGUID.." AND slot = '"..slot.. "';")
@@ -437,6 +437,58 @@ local function DelayedMapChangeTransmog(eventId, delay, repeats, player)
     ApplyPlayerOrBotTransmog(player)
 end
 
+-- ============================================================================
+-- Пропавший функционал
+-- ============================================================================
+
+function Transmog_OnEquipItem(event, player, item, bag, slot)
+    if not player or not player:IsInWorld() then return end
+	local itemID = item:GetItemTemplate():GetItemId()
+	local locale = player:GetDbLocaleIndex()
+	
+	if ADD_NEWLY_EQUIPPED_ITEMS_TO_THE_TRANSMOG_LIST then
+		TransmogrificationHandler.LootItemLocale(player, itemID, 1, locale)
+	end
+	
+	local class = item:GetItemTemplate():GetClass()
+	local inventoryType = item:GetItemTemplate():GetInventoryType()
+	
+	if (class == 2 or class == 4) and not UNUSABLE_INVENTORY_TYPES[inventoryType] then
+		local playerGUID = player:GetGUIDLow()
+		local displaySlot = GetDisplaySlotForEquipmentSlot(slot)
+		
+		if displaySlot then
+			CharDBQuery("UPDATE character_transmog SET real_item = " .. itemID .. " WHERE player_guid = " .. playerGUID .. " AND slot = " .. displaySlot)
+		end
+	end
+end
+
+function Transmog_OnLootItem(event, player, item, count)
+    if not player or not player:IsInWorld() then return end
+	local locale = player:GetDbLocaleIndex()
+	TransmogrificationHandler.LootItemLocale(player, item, 1, locale)
+end
+
+function Transmog_OnQuestComplete(event, player, quest)
+    if not player or not player:IsInWorld() then return end
+	local questID = quest:GetId()
+	local locale = player:GetDbLocaleIndex()
+	
+	local questRewardsQuery = WorldDBQuery("SELECT RewardItem1, RewardItem2, RewardItem3, RewardItem4, RewardChoiceItemID1, RewardChoiceItemID2, RewardChoiceItemID3, RewardChoiceItemID4, RewardChoiceItemID5, RewardChoiceItemID6 FROM quest_template WHERE ID = " .. questID .. ";")
+	
+	if not questRewardsQuery then
+		return
+	end
+	
+	for i = 0, 9 do
+		local itemID = questRewardsQuery:GetUInt32(i)
+		if itemID and itemID > 0 then
+			TransmogrificationHandler.LootItemLocale(player, itemID, 1, locale)
+		end
+	end
+end
+
+-- =============================================================================
 
 -- ============================================================================
 -- РЕГИСТРАЦИЯ ГЛОБАЛЬНЫХ СОБЫТИЙ СЕРВЕРА (ИСПРАВЛЕНО)
@@ -445,9 +497,24 @@ end
 -- Удаляем старые регистрации, которые ссылались на несуществующие функции,
 -- и оставляем только жестко объявленные и рабочие хуки.
 
-RegisterPlayerEvent(1, Transmog_OnCharacterCreate) -- PLAYER_EVENT_ON_CHARACTER_CREATE
-RegisterPlayerEvent(2, Transmog_OnCharacterDelete) -- PLAYER_EVENT_ON_CHARACTER_DELETE
-RegisterPlayerEvent(3, Transmog_OnCharacterLogin)  -- PLAYER_EVENT_ON_LOGIN
+-- Событие 1: Создание персонажа
+RegisterPlayerEvent(1, function(event, player)
+    if player then Transmog_OnCharacterCreate(event, player) end
+end) -- PLAYER_EVENT_ON_CHARACTER_CREATE
+
+-- Событие 2: Удаление персонажа
+RegisterPlayerEvent(2, function(event, characterGUID)
+    if characterGUID then Transmog_OnCharacterDelete(event, characterGUID) end
+end) -- PLAYER_EVENT_ON_CHARACTER_DELETE
+
+-- Событие 3: Вход персонажа в мир
+RegisterPlayerEvent(3, function(event, player)
+    if player and player:IsInWorld() then
+        if player.IsBot and player:IsBot() then return end
+        Transmog_OnCharacterLogin(event, player)
+    end
+end) -- PLAYER_EVENT_ON_LOGIN
+
 
 -- Важнейшее событие для playerbots (загружает их трансмог при вызове на карту)
 RegisterPlayerEvent(28, function(event, player)
@@ -470,6 +537,33 @@ RegisterPlayerEvent(30, function(event, player, bag, slot)
     end
 end) -- PLAYER_EVENT_ON_UNEQUIP_ITEM
 
+RegisterPlayerEvent(29, function(event, player, item, bag, slot)
+    if player and player:IsInWorld() then Transmog_OnEquipItem(event, player, item, bag, slot) end
+end) -- Экипировка
+
+RegisterPlayerEvent(30, function(event, player, bag, slot)
+    if player and player:IsInWorld() then
+        if bag == 255 then TransmogrificationHandler.OnUnequipItem(player) end
+    end
+end) -- Снятие
+
+if ADD_NEWLY_LOOTED_ITEMS_TO_THE_TRANSMOG_LIST then
+    local function SafeLootHook(event, player, item, count)
+        if player and player:IsInWorld() then Transmog_OnLootItem(event, player, item, count) end
+    end
+
+    RegisterPlayerEvent(32, SafeLootHook)
+    RegisterPlayerEvent(51, SafeLootHook)
+    RegisterPlayerEvent(52, SafeLootHook)
+    RegisterPlayerEvent(53, SafeLootHook)
+    RegisterPlayerEvent(56, SafeLootHook)
+end
+
+if ADD_QUEST_REWARD_ITEMS_TO_THE_TRANSMOG_LIST then
+    RegisterPlayerEvent(54, function(event, player, quest)
+        if player and player:IsInWorld() then Transmog_OnQuestComplete(event, player, quest) end
+    end)
+end
 
 
 
