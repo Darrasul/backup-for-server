@@ -125,12 +125,17 @@ local function UpdatePlayerStatistics(player, paragon, apply)
         elseif stat_data.type == "COMBAT_RATING" then
             player:ApplyRatingMod(constant_stat_type[stat_data.value], stat_value, apply)
         elseif stat_data.type == "AURA" then
+			local aura_id = constant_stat_type[stat_data.value]
+			if not aura_id then
+				goto continue
+			end
+			
             if apply then
                 for _ = 1, stat_value do
-                    player:AddAura(constant_stat_type[stat_data.value], player)
+                    player:AddAura(aura_id, player)
                 end
             else
-                player:RemoveAura(constant_stat_type[stat_data.value])
+                player:RemoveAura(aura_id)
             end
         end
 

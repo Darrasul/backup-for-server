@@ -235,7 +235,7 @@
     </Frame>
 
     <!-- Main Paragon Frame -->
-    <Frame name="UIParagon" parent="UIParent" hidden="true" inherits="PortraitFrame2X">
+    <Frame name="UIParagon" parent="UIParent" hidden="true" movable="true" enableMouse="true" clampedToScreen="true" inherits="PortraitFrame2X">
         <Size x="750" y="600"/>
         <Anchors>
             <Anchor point="CENTER"/>
@@ -544,7 +544,16 @@
         </Frames>
 
         <Scripts>
-            <OnLoad function="UIParagon_OnLoad"/>
+            <OnLoad>
+				self:RegisterForDrag("LeftButton");
+				UIParagon_OnLoad(self);
+			</OnLoad>
+			<OnDragStart>
+				self:StartMoving();
+			</OnDragStart>
+			<OnDragStop>
+				self:StopMovingOrSizing();
+			</OnDragStop>
             <OnShow function="UIParagon_OnShow"/>
             <OnHide function="UIParagon_OnHide"/>
         </Scripts>
