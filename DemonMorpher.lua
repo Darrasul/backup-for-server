@@ -135,6 +135,96 @@ local customFamilyNames = {
     ["Abyssal Flamewalker"] = 30
 }
 
+-- Точная привязка по конкретному DisplayID модели (приоритетнее Entry, защищает от случайного пола)
+local customDisplayMorphs = {
+    -- Тема 2: Синдикат (строго нужный пол)
+    [ 3724 ] = 17, -- Argus Shadow Mage (женская модель -> Succubus)
+    [ 3712 ] = 23, -- Syndicate Wizard (мужская модель -> Imp)
+    [ 3721 ] = 16, -- Syndicate Sentry (мужская модель -> Voidwalker)
+    [ 3725 ] = 29, -- Syndicate Saboteur (мужская модель -> Felguard)
+	[ 17305 ] = 29, -- Кель'дорайское привидение (мужская модель -> Felguard)
+	[ 16124 ] = 17, -- Кель'дорайское привидение (женская модель -> Succubus)
+	-- Вне наборов (бонусные облики)
+    [ 15407 ] = 17, -- Сумеречный властитель (женская модель -> Succubus)
+}
+
+
+-- Кастомные облики по конкретному entry существа из world.creature_template. Чтобы узнать Entry и DisplayID используй ".npc info"
+-- Формат: [entry] = familyId (15=Felhunter, 16=Voidwalker, 17=Succubus, 19=Doomguard, 23=Imp, 29=Felguard, 30=Infernal)
+-- [Entry] = FamilyID
+local customEntryMorphs = {
+    -- Тема 1: Черная Гора
+    [7047] = 23, -- Black Broodling (Imp)
+	[7041] = 17, -- Black Wyrmkin / Черная драконоида (Succubus)
+	[7044] = 15, -- Black Drake / Черный дракон (Felhunter)
+	[7040] = 29, -- Black Dragonspawn / Черный драконоид (Felguard)
+	[7039] = 16, -- War Reaver / Боевой разоритель (Voidwalker)
+	-- Тема 2: Синдикат и Хилсбрад
+    [ 2407 ] = 15, -- Крупный горный лев (Felhunter)
+	-- Тема 3: Призраки (Колдовство)
+	[1802] = 16, -- Алчущий призрак (Voidwalker)
+	[4472] = 23, -- Призрачное видение (Imp)
+	[8540] = 17, -- Призрачная дева / Банши (Succubus)
+	[26111] = 15, -- Призрачный волк Зловещего Тотема (Felhunter)
+	-- Тема 4: Силитус и Улей Зора
+    [11729] = 16, -- Сестра-убийца из улья Зора (Voidwalker)
+    [11728] = 15, -- Разоритель из улья Зора (Felhunter)
+    [11727] = 23, -- Оса из улья Зора (Imp)
+	[ 15264 ] = 29, -- Анубисат-часовой (Felguard)
+    [ 15262 ] = 29, -- Обсидиановый разрушитель (Felguard)
+	[15247] = 23, -- Киражский опустошитель разума (Imp)
+	[ 15984 ] = 17, -- Королевский страж Сартуры (Succubus)
+	[15252] = 16, -- Киражский воитель (Voidwalker)
+	-- Вне наборов (бонусные облики)
+	[15275] = 29, -- Император Век'нилаш (Felguard)
+}
+
+-- [DisplayID] = Scale
+local customDisplayScale = {
+    -- Тема 1: Черная Гора
+    [397] = 1.6, -- Black Broodling (Imp)
+	[8249]  = 1.0,  -- Black Wyrmkin / Черная драконоида (Succubus)
+    [6374]  = 0.28, -- Black Drake / Черный дракон (Felhunter)
+    [143]   = 1.1,  -- Black Dragonspawn / Черный драконоид (Felguard)
+    [10806] = 1.15, -- War Reaver / Боевой разоритель (Voidwalker)
+	-- Тема 2: Синдикат и Хилсбрад
+    [ 3724 ] = 1.05, -- Девушка Синдиката (Succubus)
+    [ 3712 ] = 1.45, -- Маг Синдиката (Imp — компенсируем мелкий базовый масштаб беса)
+    [ 3721 ] = 1.25, -- Караульный из Синдиката (Voidwalker)
+    [ 3725 ] = 1.25, -- Воин Синдиката (Felguard)
+    [ 2300 ] = 1.0,  -- Крупный горный лев (Felhunter)
+	-- Тема 3: Призраки (Колдовство)
+	[4629] = 1.15, -- Алчущий призрак (Voidwalker)
+	[146] = 1.35, -- Призрачное видение (Imp)
+	[984] = 1.0, -- Призрачная дева / Банши (Succubus)
+	[ 17305 ] = 1.25, -- Кель'дорайское привидение (Felguard)
+	[ 16124 ] = 1.0,  -- Кель'дорайское привидение (Succubus)
+	[ 22130 ] = 1.5, -- Призрачный волк Зловещего Тотема (Felhunter)
+	-- Тема 4: Силитус и Улей Зора
+    [12160] = 1.8,  -- Сестра-убийца из улья Зора (Voidwalker)
+    [11085] = 1.15, -- Разоритель из улья Зора (Felhunter)
+    [11088] = 1.4, -- Оса из улья Зора (Imp)
+	[ 15347 ] = 0.35, -- Анубисат-часовой (Felguard)
+    [ 15346 ] = 0.95,  -- Обсидиановый разрушитель (Felguard)
+	[15360] = 0.75, -- Киражский опустошитель разума (Imp)
+	[15465] = 0.85, -- Королевский страж Сартуры (Succubus)
+	[ 15340 ] = 1.2, -- Киражский воитель (Voidwalker)
+	-- Вне наборов (бонусные облики)
+    [ 15407 ] = 1.0, -- Сумеречный властитель (Succubus)
+	[ 15761 ] = 0.38, -- Император Век'нилаш (Felguard)
+}
+-- ============================================================================
+-- ШПАРГАЛКА ПО СТАНДАРТНЫМ МАСШТАБАМ ПИТОМЦЕВ ЧЕРНОКНИЖНИКА (creature_template.scale)
+-- Важно: pet:SetScale(X) заменяет родной масштаб питомца на X (1.0 = 100% размер модели в файлах игры)
+--
+-- [23] Imp (Бес):           родной scale ~ 0.65 - 0.70 (мелкий; для дракончиков/зверьков ставь 1.3 - 1.7)
+-- [15] Felhunter (Охотник): родной scale ~ 1.00        (средний четвероногий; обычно хватает 0.9 - 1.1)
+-- [17] Succubus (Суккуб):   родной scale ~ 1.00        (гуманоид; для людей/эльфов/разбойниц ставь 1.0)
+-- [16] Voidwalker (Бездна): родной scale ~ 1.00 - 1.10 (крупный танк; для драконоидов ставь 0.75 - 0.95)
+-- [29] Felguard (Страж):    родной scale ~ 1.00 - 1.10 (крупный воин; для крупных драконоидов ставь 0.8 - 1.0)
+-- [30] Infernal (Инфернал): родной scale ~ 1.00 - 1.20 (огромный; для гигантов/големов ставь 0.7 - 0.9)
+-- [19] Doomguard (Ужас):    родной scale ~ 1.00 - 1.20 (огромный; для крупных крылатых ставь 0.7 - 0.9)
+-- ============================================================================
 
 if not (GetCoreName() == "AzerothCore") then
 	print("[Demon Morph Module]: Incompatible core detected. This module only works on AzerothCore as it required RegisterPlayerEvent PLAYER_EVENT_ON_PET_ADDED_TO_WORLD.")
@@ -216,9 +306,13 @@ local function OnKillCreature(event, player, creature)
         return
     end
 
-    local matchedFamily = nil
+        local matchedFamily = nil
 
-    if entry == 12217 then -- Imp corruptor
+    if customDisplayMorphs[displayId] then
+        matchedFamily = customDisplayMorphs[displayId]
+    elseif customEntryMorphs[entry] then
+        matchedFamily = customEntryMorphs[entry]
+    elseif entry == 12217 then -- Imp corruptor
         matchedFamily = 23
     else
         if demonCache[entry] then
@@ -241,6 +335,7 @@ local function OnKillCreature(event, player, creature)
             end
         end
     end
+
 
     if matchedFamily then
         local escapedName = string.gsub(creatureName, "'", "''")
@@ -348,6 +443,7 @@ local function OnItemGossipSelect(event, player, object, sender, intid, code)
             end
             if pet then
                 pet:DeMorph()
+				pet:SetScale(1.0)
                 CharDBExecute("UPDATE character_morphs SET active = 0 WHERE guid = " .. player:GetGUIDLow() .. " AND form = " .. pet:GetCreatureFamily())
                 if pet:GetCreatureFamily() == 15 then
                     morph15[guid] = nil
@@ -474,135 +570,117 @@ end
                 break
             end
         end
-        if pet then
-            summonedPetFamily = pet:GetCreatureFamily()
-            if summonedPetFamily == chosenFamily then
-                pet:SetDisplayId(intid)
-            end
+        	if pet then
+		summonedPetFamily = pet:GetCreatureFamily()
+		if pet:GetName() == "Infernal" then
+			summonedPetFamily = 30
+		end
+		if summonedPetFamily == chosenFamily then
+            pet:SetDisplayId(intid)
+            pet:SetScale(customDisplayScale[intid] or 1.0)
         end
-    end
-    
-    CharDBQueryAsync("SELECT name FROM character_morphs WHERE guid = " .. guid .. " AND form = " .. chosenFamily .. " AND id = " .. intid, function(morphNameResult)
-        local player = GetPlayerByName(name)
-        local morphName = "Unknown Morph"
-        if morphNameResult then
-            morphName = morphNameResult:GetString(0)
-        end
-        player:SendBroadcastMessage("You have morphed your "..familyNames[chosenFamily].." into "..morphName..".")
-    end)
-    
-    CharDBExecute("UPDATE character_morphs SET active = (form = " .. chosenFamily .. " AND id = " .. intid .. ") WHERE guid = " .. guid .. " AND form = " .. chosenFamily)
-    
-    if chosenFamily == 15 then
-        morph15[guid] = intid
-        morph16[guid] = nil
-        morph17[guid] = nil
-        morph19[guid] = nil
-        morph23[guid] = nil
-        morph29[guid] = nil
-        morph30[guid] = nil
-    elseif chosenFamily == 16 then
-        morph15[guid] = nil
-        morph16[guid] = intid
-        morph17[guid] = nil
-        morph19[guid] = nil
-        morph23[guid] = nil
-        morph29[guid] = nil
-        morph30[guid] = nil
-    elseif chosenFamily == 17 then
-        morph15[guid] = nil
-        morph16[guid] = nil
-        morph17[guid] = intid
-        morph19[guid] = nil
-        morph23[guid] = nil
-        morph29[guid] = nil
-        morph30[guid] = nil
-    elseif chosenFamily == 19 then
-        morph15[guid] = nil
-        morph16[guid] = nil
-        morph17[guid] = nil
-        morph19[guid] = intid
-        morph23[guid] = nil
-        morph29[guid] = nil
-        morph30[guid] = nil
-    elseif chosenFamily == 23 then
-        morph15[guid] = nil
-        morph16[guid] = nil
-        morph17[guid] = nil
-        morph19[guid] = nil
-        morph23[guid] = intid
-        morph29[guid] = nil
-        morph30[guid] = nil
-    elseif chosenFamily == 29 then
-        morph15[guid] = nil
-        morph16[guid] = nil
-        morph17[guid] = nil
-        morph19[guid] = nil
-        morph23[guid] = nil
-        morph29[guid] = intid
-        morph30[guid] = nil
-    elseif chosenFamily == 30 then
-        morph15[guid] = nil
-        morph16[guid] = nil
-        morph17[guid] = nil
-        morph19[guid] = nil
-        morph23[guid] = nil
-        morph29[guid] = nil
-        morph30[guid] = intid
-    end
-    OnPlayerGossipHello(player, player)
+	else
+		player:SendBroadcastMessage("Your demon is too far away!")
+	end
 end
 
-local function OnPetAddedToWorld(event, player, pet)
-    local guid = player:GetGUIDLow()
-	local summonedPetFamily = pet:GetCreatureFamily()
-	local petName = pet:GetName()
-	if petName == "Infernal" then
-		summonedPetFamily = 30
+CharDBQueryAsync("SELECT name FROM character_morphs WHERE guid = " .. guid .. " AND form = " .. chosenFamily .. " AND id = " .. intid, function(morphNameResult)
+	local player = GetPlayerByName(name)
+	if not player then return end
+	local morphName = "Unknown Morph"
+	if morphNameResult then
+		morphName = morphNameResult:GetString(0)
 	end
-	
-	if summonedPetFamily == 15 and morph15[guid] then
-		pet:SetDisplayId(morph15[guid])
-	elseif pet:GetCreatureFamily() == 16 and morph16[guid] then
-		pet:SetDisplayId(morph16[guid])
-	elseif pet:GetCreatureFamily() == 17 and morph17[guid] then
-		pet:SetDisplayId(morph17[guid])
-	elseif pet:GetCreatureFamily() == 19 and morph19[guid] then
-		pet:SetDisplayId(morph19[guid])
-	elseif pet:GetCreatureFamily() == 23 and morph23[guid] then
-		pet:SetDisplayId(morph23[guid])
-	elseif pet:GetCreatureFamily() == 29 and morph29[guid] then
-		pet:SetDisplayId(morph29[guid])
-	elseif pet:GetCreatureFamily() == 30 and morph30[guid] then
-		pet:SetDisplayId(morph30[guid])
-	elseif not logincheck[guid] then
-		logincheck[guid] = true
-		pet:RegisterEvent(function(eventId, delay, repeats, pet) -- Circumvents async db delay on login
-			if summonedPetFamily == 15 and morph15[guid] then
-				pet:SetDisplayId(morph15[guid])
-				pet:RemoveEventById(eventId)
-			elseif pet:GetCreatureFamily() == 16 and morph16[guid] then
-				pet:SetDisplayId(morph16[guid])
-				pet:RemoveEventById(eventId)
-			elseif pet:GetCreatureFamily() == 17 and morph17[guid] then
-				pet:SetDisplayId(morph17[guid])
-				pet:RemoveEventById(eventId)
-			elseif pet:GetCreatureFamily() == 19 and morph19[guid] then
-				pet:SetDisplayId(morph19[guid])
-				pet:RemoveEventById(eventId)
-			elseif pet:GetCreatureFamily() == 23 and morph23[guid] then
-				pet:SetDisplayId(morph23[guid])
-				pet:RemoveEventById(eventId)
-			elseif pet:GetCreatureFamily() == 29 and morph29[guid] then
-				pet:SetDisplayId(morph29[guid])
-				pet:RemoveEventById(eventId)
-			elseif pet:GetCreatureFamily() == 30 and morph30[guid] then
-				pet:SetDisplayId(morph30[guid])
-				pet:RemoveEventById(eventId)
-			end
-		end, 20, 4)
-	end
+	player:SendBroadcastMessage("You have morphed your "..familyNames[chosenFamily].." into "..morphName..".")
+end)
+
+CharDBExecute("UPDATE character_morphs SET active = (form = " .. chosenFamily .. " AND id = " .. intid .. ") WHERE guid = " .. guid .. " AND form = " .. chosenFamily)
+
+if chosenFamily == 15 then
+	morph15[guid] = intid
+elseif chosenFamily == 16 then
+	morph16[guid] = intid
+elseif chosenFamily == 17 then
+	morph17[guid] = intid
+elseif chosenFamily == 19 then
+	morph19[guid] = intid
+elseif chosenFamily == 23 then
+	morph23[guid] = intid
+elseif chosenFamily == 29 then
+	morph29[guid] = intid
+elseif chosenFamily == 30 then
+	morph30[guid] = intid
 end
+OnPlayerGossipHello(player, player)
+end
+
+
+local function OnPetAddedToWorld(event, player, pet)
+    if not player or not pet then return end
+    if not player:HasItem(ITEM_ID) then return end
+
+    local guid = player:GetGUIDLow()
+    local playerName = player:GetName()
+    local summonedPetFamily = pet:GetCreatureFamily()
+    local petName = pet:GetName()
+    if petName == "Infernal" then
+        summonedPetFamily = 30
+    end
+
+    -- 1. Если нужный облик уже есть в оперативном кэше — ставим его мгновенно (0 мс)
+    local targetDisplayId = nil
+    if summonedPetFamily == 15 then targetDisplayId = morph15[guid]
+    elseif summonedPetFamily == 16 then targetDisplayId = morph16[guid]
+    elseif summonedPetFamily == 17 then targetDisplayId = morph17[guid]
+    elseif summonedPetFamily == 19 then targetDisplayId = morph19[guid]
+    elseif summonedPetFamily == 23 then targetDisplayId = morph23[guid]
+    elseif summonedPetFamily == 29 then targetDisplayId = morph29[guid]
+    elseif summonedPetFamily == 30 then targetDisplayId = morph30[guid]
+    end
+
+    if targetDisplayId then
+        pet:SetDisplayId(targetDisplayId)
+		pet:SetScale(customDisplayScale[targetDisplayId] or 1.0)
+        return
+    end
+
+    -- 2. Если кэш при входе еще не загрузился — делаем прямой запрос в БД
+    local petGuid = pet:GetGUID()
+    local query = string.format(
+        "SELECT id FROM character_morphs WHERE guid = %d AND form = %d AND active = 1 LIMIT 1",
+        guid, summonedPetFamily
+    )
+    CharDBQueryAsync(query, function(result)
+        if not result then return end
+        local dbDisplayId = result:GetUInt32(0)
+
+        -- Сохраняем в кэш, чтобы при следующем призыве сработало мгновенно
+        if summonedPetFamily == 15 then morph15[guid] = dbDisplayId
+        elseif summonedPetFamily == 16 then morph16[guid] = dbDisplayId
+        elseif summonedPetFamily == 17 then morph17[guid] = dbDisplayId
+        elseif summonedPetFamily == 19 then morph19[guid] = dbDisplayId
+        elseif summonedPetFamily == 23 then morph23[guid] = dbDisplayId
+        elseif summonedPetFamily == 29 then morph29[guid] = dbDisplayId
+        elseif summonedPetFamily == 30 then morph30[guid] = dbDisplayId
+        end
+
+        -- Заново получаем живой объект игрока в мире (требование mod-ale)
+        local livePlayer = GetPlayerByName(playerName)
+        if not livePlayer or not livePlayer:IsInWorld() then return end
+
+        local map = livePlayer:GetMap()
+        if map then
+            local foundPet = map:GetWorldObject(petGuid)
+            if foundPet and foundPet:ToCreature() then
+                local creaturePet = foundPet:ToCreature()
+                creaturePet:SetDisplayId(dbDisplayId)
+                creaturePet:SetScale(customDisplayScale[dbDisplayId] or 1.0)
+            end
+        end
+    end)
+end
+
+
 
 local function OnGossipHello(event, player, object)
 	if player:GetClass() == 9 then
@@ -659,102 +737,98 @@ end
 local function OnReloadEluna(event)
     local players = GetPlayersInWorld()
     for _, player in ipairs(players) do
-		if player:HasItem(ITEM_ID) then
-			local guid = player:GetGUIDLow()
-			local name = player:GetName()
-			
-			CharDBQueryAsync("SELECT id, form, active FROM character_morphs WHERE guid = " .. guid, function(result)
-				if result then
-					repeat
-						local morphId = result:GetUInt32(0)
-						local morphForm = result:GetUInt32(1)
-						local isActive = result:GetUInt32(2)
-						if not morphIdCache[guid] then
-							morphIdCache[guid] = {}
-						end
-						table.insert(morphIdCache[guid], morphId)
+        if player:HasItem(ITEM_ID) then
+            local guid = player:GetGUIDLow()
 
-						morphCount[guid] = (morphCount[guid] or 0) + 1
-						
-						if morphForm == 15 then
-							morph15[guid] = morphId
-						elseif morphForm == 16 then
-							morph16[guid] = morphId
-						elseif morphForm == 17 then
-							morph17[guid] = morphId
-						elseif morphForm == 19 then
-							morph19[guid] = morphId
-						elseif morphForm == 23 then
-							morph23[guid] = morphId
-						elseif morphForm == 29 then
-							morph29[guid] = morphId
-						elseif morphForm == 30 then
-							morph30[guid] = morphId
-						end
+            CharDBQueryAsync("SELECT id, form, active FROM character_morphs WHERE guid = " .. guid, function(result)
+                if result then
+                    morphIdCache[guid] = {}
+                    morphCount[guid] = 0
+                    repeat
+                        local morphId = result:GetUInt32(0)
+                        local morphForm = result:GetUInt32(1)
+                        local isActive = result:GetUInt32(2)
 
-					until not result:NextRow()
-				end
-			end)
-		end
-	end
+                        table.insert(morphIdCache[guid], morphId)
+                        morphCount[guid] = morphCount[guid] + 1
+
+                        if isActive == 1 then
+                            if morphForm == 15 then
+                                morph15[guid] = morphId
+                            elseif morphForm == 16 then
+                                morph16[guid] = morphId
+                            elseif morphForm == 17 then
+                                morph17[guid] = morphId
+                            elseif morphForm == 19 then
+                                morph19[guid] = morphId
+                            elseif morphForm == 23 then
+                                morph23[guid] = morphId
+                            elseif morphForm == 29 then
+                                morph29[guid] = morphId
+                            elseif morphForm == 30 then
+                                morph30[guid] = morphId
+                            end
+                        end
+                    until not result:NextRow()
+                end
+            end)
+        end
+    end
 end
 		
 -- Cache player's morphs on login if they have the required item
 local function OnPlayerLogin(event, player)
     if player:HasItem(ITEM_ID) then
-		local guid = player:GetGUIDLow()
-		local name = player:GetName()
-		
+        local guid = player:GetGUIDLow()
+
         CharDBQueryAsync("SELECT id, form, active FROM character_morphs WHERE guid = " .. guid, function(result)
-			player = GetPlayerByName(name)
-			if result then
-				repeat
-					local morphId = result:GetUInt32(0)
-					local morphForm = result:GetUInt32(1)
-					local isActive = result:GetUInt32(2)
-					if not morphIdCache[guid] then
-						morphIdCache[guid] = {}
-					end
-					table.insert(morphIdCache[guid], morphId)
+            if result then
+                morphIdCache[guid] = {}
+                morphCount[guid] = 0
+                repeat
+                    local morphId = result:GetUInt32(0)
+                    local morphForm = result:GetUInt32(1)
+                    local isActive = result:GetUInt32(2)
 
-					morphCount[guid] = (morphCount[guid] or 0) + 1
-					
-					if morphForm == 15 then
-						morph15[guid] = morphId
-					elseif morphForm == 16 then
-						morph16[guid] = morphId
-					elseif morphForm == 17 then
-						morph17[guid] = morphId
-					elseif morphForm == 19 then
-						morph19[guid] = morphId
-					elseif morphForm == 23 then
-						morph23[guid] = morphId
-					elseif morphForm == 29 then
-						morph29[guid] = morphId
-					elseif morphForm == 30 then
-						morph30[guid] = morphId
-					end
+                    table.insert(morphIdCache[guid], morphId)
+                    morphCount[guid] = morphCount[guid] + 1
 
-				until not result:NextRow()
-			end
-		end)
+                    if isActive == 1 then
+                        if morphForm == 15 then
+                            morph15[guid] = morphId
+                        elseif morphForm == 16 then
+                            morph16[guid] = morphId
+                        elseif morphForm == 17 then
+                            morph17[guid] = morphId
+                        elseif morphForm == 19 then
+                            morph19[guid] = morphId
+                        elseif morphForm == 23 then
+                            morph23[guid] = morphId
+                        elseif morphForm == 29 then
+                            morph29[guid] = morphId
+                        elseif morphForm == 30 then
+                            morph30[guid] = morphId
+                        end
+                    end
+                until not result:NextRow()
+            end
+        end)
     end
 end
 
 local function OnPlayerLogout(event, player)
     local guid = player:GetGUIDLow()
-    demonCache[guid] = nil
     playerMorphChoice[guid] = nil
     morphCount[guid] = nil
-	logincheck[guid] = nil
-	morph15[guid] = nil
-	morph16[guid] = nil
-	morph17[guid] = nil
-	morph19[guid] = nil
-	morph23[guid] = nil
-	morph29[guid] = nil
-	morph30[guid] = nil
-	morphIdCache[guid] = nil
+    logincheck[guid] = nil
+    morph15[guid] = nil
+    morph16[guid] = nil
+    morph17[guid] = nil
+    morph19[guid] = nil
+    morph23[guid] = nil
+    morph29[guid] = nil
+    morph30[guid] = nil
+    morphIdCache[guid] = nil
 end
 
 CacheCreatures()
