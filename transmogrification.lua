@@ -239,7 +239,7 @@ function TransmogrificationHandler.LootItemLocale(player, item, count, locale)
 	local inventorySubType = itemTemplate:GetSubClass()
 	local class = itemTemplate:GetClass()
 
-	if (class == 2) or (class == 4 and not UNUSABLE_INVENTORY_TYPES[inventoryType]) then
+	if (class == 2 or class == 4) and not UNUSABLE_INVENTORY_TYPES[inventoryType] then
 		local countQuery = AuthDBQuery("SELECT COUNT(*) FROM account_transmog WHERE account_id = " .. accountGUID .. " AND unlocked_item_id = " .. itemID .. ";")
 		local count = countQuery and countQuery:GetUInt32(0) or 0
 		local isNewTransmog = (count == 0)
