@@ -326,9 +326,33 @@ function TransmogrificationHandler.SetSearchCurrentSlotItemIDs(player, slot, pag
 	local pageOffset = (page > 1) and (SLOTS * (page - 1)) or 0
 	local queryConditions = "account_id = " .. player:GetAccountId() .. " AND inventory_type " .. inventoryTypes
 	
-	if search ~= "" then
-		queryConditions = queryConditions .. " AND (display_id LIKE '%" .. search .. "%' OR item_name LIKE '%" .. search .. "%')"
-	end
+	-- if search ~= "" then
+		-- queryConditions = queryConditions .. " AND (display_id LIKE '%" .. search .. "%' OR item_name LIKE '%" .. search .. "%')"
+	-- end
+    if search ~= "" then
+        local fClass, fSubClass = string.match(search, "^FILTER:(%d+):(%d+)$")
+        if fClass and fSubClass then
+            fClass = tonumber(fClass)
+            fSubClass = tonumber(fSubClass)
+            
+            if fClass == 4 and fSubClass == 6 then
+                -- Щиты (inventory_type = 14)
+                queryConditions = queryConditions .. " AND inventory_type = 14 AND inventory_subtype = 6"
+            elseif fClass == 4 and fSubClass == 0 then
+                -- Предметы для левой руки / книги / сферы (inventory_type = 23)
+                queryConditions = queryConditions .. " AND inventory_type = 23 AND inventory_subtype = 0"
+            elseif fClass == 4 then
+                -- Броня (Ткань=1, Кожа=2, Кольчуга=3, Латы=4) - исключаем щиты и оффхенды
+                queryConditions = queryConditions .. " AND inventory_type NOT IN (14, 23) AND inventory_subtype = " .. fSubClass
+            elseif fClass == 2 then
+                -- Оружие (исключаем щиты=14 и предметы для левой руки=23, чтобы не пересекались по subclass)
+                queryConditions = queryConditions .. " AND inventory_type NOT IN (14, 23) AND inventory_subtype = " .. fSubClass
+            end
+        else
+            -- Обычный текстовый поиск (если понадобится)
+            queryConditions = queryConditions .. " AND (display_id LIKE '%" .. search .. "%' OR item_name LIKE '%" .. search .. "%')"
+        end
+    end
 
 	local countResult = AuthDBQuery(string.format("SELECT COUNT(unlocked_item_id) FROM account_transmog WHERE %s;", queryConditions))
 	local totalTransmogs = countResult and countResult:GetUInt32(0) or 0
