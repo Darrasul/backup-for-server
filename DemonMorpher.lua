@@ -146,6 +146,8 @@ local customDisplayMorphs = {
 	[ 16124 ] = 17, -- Кель'дорайское привидение (женская модель -> Succubus)
 	-- Вне наборов (бонусные облики)
     [ 15407 ] = 17, -- Сумеречный властитель (женская модель -> Succubus)
+	[10432] = 17, -- Селендра (Succubus)
+	[29053] = 23, -- Пиромант культа Сумеречного Молота (Imp)
 }
 
 
@@ -192,8 +194,44 @@ local customEntryMorphs = {
 	[18864] = 23, -- Призрак магии (Imp)
 }
 
+-- ============================================================================
+-- НАСТРОЙКИ ДЛЯ МАГА (Символ извечной воды: аура 70937, виртуальная форма 100)
+-- ============================================================================
+local MAGE_CLASS = 8
+local ETERNAL_WATER_GLYPH_AURA = 70937
+local WATER_ELEMENTAL_FORM_ID = 100
+local WATER_ELEMENTAL_PET_ENTRY = 510
+
+-- Точная привязка вариаций моделей по DisplayID для элементаля мага
+local customElementalDisplayMorphs = {
+    [10583] = true, -- Синий дракончик (Чароед)
+    [10584] = true, -- Синий дрейк (Детеныш кобальтового дракона)
+    [10585] = true, -- Синий драконид (Кобальтовый дракончик)
+	[5815] = true, -- Неупокоенный маг
+	[10423] = true, -- Тёмный маг
+	[10432] = true, -- Селендра
+	[10631] = true, -- Темный маг-мужчина
+	[10633] = true, -- Темный маг-женщина
+	[19120] = true, -- Верховный маг-женщина из клана Ярости Солнца
+	[29049] = true, -- Ледяной маг-женщина из культа Сумеречного Молота
+	[2562] = true, -- Маг-женщина из шайки Кровавого Паруса
+}
+
+-- Уникальные существа по Entry из creature_template для элементаля мага
+local customElementalEntryMorphs = {
+    [2318] = true, -- Темный маг Недремлющего Аргуса (DisplayID: 3724)
+	[4494] = true, -- Чародей из Алого ордена DisplayID 10307
+}
+
+-- В общую таблицу customDisplayScale просто дописывайте нужные DisplayID элементалей:
+-- [24991] = 0.85,
+
+
 -- [DisplayID] = Scale
 local customDisplayScale = {
+	--		   --
+	---- ЛОК ----
+	--		   --
     -- Тема 1: Черная Гора
     [397] = 1.6, -- Black Broodling (Imp)
 	[8249]  = 1.0,  -- Black Wyrmkin / Черная драконоида (Succubus)
@@ -237,6 +275,12 @@ local customDisplayScale = {
 	[19368] = 1.0, -- Ужасень Бездны (Felhunter)
 	[21516] = 1.0, -- Страж Смерти (Imp)
 	[19672] = 2.3, -- Призрак магии (Imp)
+	--		   --
+	---- МАГ ----
+	--		   --
+	-- Синие дракончики (Зимние Ключи)
+    [10583] = 0.85, -- Spell Eater (Чароед)
+    [10584] = 0.7, -- Cobalt Broodling (Детеныш кобальтового дракона)
 }
 -- ============================================================================
 -- ШПАРГАЛКА ПО СТАНДАРТНЫМ МАСШТАБАМ ПИТОМЦЕВ ЧЕРНОКНИЖНИКА (creature_template.scale)
@@ -268,6 +312,7 @@ if MakeMorphVendor then
 end
 
 local demonCache = {}
+local elementalCache = {}
 
 -- These are player GUID-specific storage tables. Consider moving to player:SetData("tableName", value) instead of Lua tables
 local morphCount = {}
@@ -279,6 +324,7 @@ local morph19 = {}
 local morph23 = {}
 local morph29 = {}
 local morph30 = {}
+local morph100 = {} -- Активный облик элементаля воды для мага
 local logincheck = {}
 local morphIdCache = {}
 
@@ -287,7 +333,7 @@ local function CacheCreatures()
 
     -- Demon cache
     WorldDBQueryAsync("SELECT entry, name FROM creature_template WHERE type = 3 OR name = 'Arcane Devourer' OR name = 'Corruptor' OR name = 'Tainted Arcane Wrath' OR name = 'Vile Familiar' OR name = 'Grell'", function(demonResults)
-
+	
 		if demonResults then
 			repeat
 				local entry = demonResults:GetUInt32(0)
@@ -297,6 +343,15 @@ local function CacheCreatures()
 			until not demonResults:NextRow()
 		end
 	end)
+	-- Elemental cache
+	WorldDBQueryAsync("SELECT entry FROM creature_template WHERE type = 4", function(elemResults)
+	
+		if elemResults then
+			repeat
+				elementalCache[elemResults:GetUInt32(0)] = true
+			until not elemResults:NextRow()
+		end
+end)
 end
 
 local function CountTotalMorphs(player)
@@ -314,54 +369,55 @@ local function CountTotalMorphs(player)
 end
 
 local function OnKillCreature(event, player, creature)
-    if player:GetClass() ~= 9 then return end
+    local cls = player:GetClass()
+    local isMage = (cls == MAGE_CLASS and player:HasAura(ETERNAL_WATER_GLYPH_AURA))
+    if cls ~= 9 and not isMage then return end
     if not player:HasItem(ITEM_ID) then return end
+
     local guid = player:GetGUIDLow()
     local entry = creature:GetEntry()
     local displayId = creature:GetDisplayId()
     local creatureName = creature:GetName()
-    
-    if displayId == 7949 -- Disallowed display IDs (identical to standard Felhunter). Consider making this a table to feed all non-unique display models
-    or displayId == 6172
-    or displayId == 6173
-    or displayId == 1913
-    or displayId == 7126
-	or displayId == 19595 -- Invisible imp
-    then
+
+    if displayId == 7949 or displayId == 6172 or displayId == 6173
+    or displayId == 1913 or displayId == 7126 or displayId == 19595 or displayId == 525 then
         return
     end
 
-        local matchedFamily = nil
+    local matchedFamily = nil
 
-    if customDisplayMorphs[displayId] then
-        matchedFamily = customDisplayMorphs[displayId]
-    elseif customEntryMorphs[entry] then
-        matchedFamily = customEntryMorphs[entry]
-    elseif entry == 12217 then -- Imp corruptor
-        matchedFamily = 23
+    if isMage then
+        if customElementalDisplayMorphs[displayId] or customElementalEntryMorphs[entry] or elementalCache[entry] then
+            matchedFamily = WATER_ELEMENTAL_FORM_ID
+        end
     else
-        if demonCache[entry] then
-            matchedFamily = demonCache[entry].family
+        if customDisplayMorphs[displayId] then
+            matchedFamily = customDisplayMorphs[displayId]
+        elseif customEntryMorphs[entry] then
+            matchedFamily = customEntryMorphs[entry]
+        elseif entry == 12217 then
+            matchedFamily = 23
         else
-            for familyId, familyName in pairs(familyNames) do
-                if string.find(string.lower(creatureName), string.lower(familyName)) then
-                    matchedFamily = familyId
-                    break
+            if demonCache[entry] then
+                matchedFamily = demonCache[entry].family
+            else
+                for familyId, familyName in pairs(familyNames) do
+                    if string.find(string.lower(creatureName), string.lower(familyName)) then
+                        matchedFamily = familyId
+                        break
+                    end
+                end
+            end
+            if not matchedFamily then
+                for customName, customFamily in pairs(customFamilyNames) do
+                    if string.find(string.lower(creatureName), string.lower(customName)) then
+                        matchedFamily = customFamily
+                        break
+                    end
                 end
             end
         end
-
-        if not matchedFamily then
-            for customName, customFamily in pairs(customFamilyNames) do
-                if string.find(string.lower(creatureName), string.lower(customName)) then
-                    matchedFamily = customFamily
-                    break
-                end
-            end
-        end
-    end
-
-
+	end 
     if matchedFamily then
         local escapedName = string.gsub(creatureName, "'", "''")
 
@@ -388,7 +444,8 @@ local function OnKillCreature(event, player, creature)
             [19] = "Doomguard",
             [23] = "Imp",
             [29] = "Felguard",
-            [30] = "Infernal"
+            [30] = "Infernal",
+			[WATER_ELEMENTAL_FORM_ID] = " Water Elemental"
         }
 
         local familyName = familyNames[matchedFamily] or "demon"
@@ -406,39 +463,37 @@ local function OnKillCreature(event, player, creature)
 	end
 end
 
-local function ShowInitialGossipMenu(player)
+local function BuildMorphMenu(player, target)
     player:GossipClearMenu()
-
-    player:GossipMenuAddItem(4, "How does demon morphing work?", 0, 997)
-
-    for familyId, familyName in pairs(familyNames) do
-        player:GossipMenuAddItem(0, familyName, 0, familyId)
+    player:GossipMenuAddItem(4, " How does demon morphing work?", 0, 997)
+    if player:GetClass() == MAGE_CLASS then
+        player:GossipMenuAddItem(0, " Water Elemental", 0, WATER_ELEMENTAL_FORM_ID)
+    else
+        for familyId, familyName in pairs(familyNames) do
+            player:GossipMenuAddItem(0, familyName, 0, familyId)
+        end
     end
+    player:GossipMenuAddItem(0, " Reset current morph", 0, 998)
+    player:GossipSendMenu(1, target, 99)
+end
 
-    player:GossipMenuAddItem(0, "Reset current morph", 0, 998)
-
-	player:GossipSendMenu(1, player, 99)
+local function ShowInitialGossipMenu(player)
+    BuildMorphMenu(player, player)
 end
 
 local function OnItemGossipHello(event, player, item, object)
-	if player:GetClass() == 9 then
+    local isMage = (player:GetClass() == MAGE_CLASS and player:HasAura(ETERNAL_WATER_GLYPH_AURA))
+    if player:GetClass() == 9 or isMage then
         player:GossipComplete()
         ShowInitialGossipMenu(player)
-    return false
-	end
+        return false
+    end
 end
 
 local function OnPlayerGossipHello(player, object)
-    player:GossipClearMenu()
-
-	player:GossipMenuAddItem(4, "How does demon morphing work?", 0, 997)
-    for familyId, familyName in pairs(familyNames) do
-        player:GossipMenuAddItem(0, familyName, 0, familyId)
-    end
-    player:GossipMenuAddItem(0, "Reset current morph", 0, 998)
-
-    player:GossipSendMenu(1, object, 99)
+    BuildMorphMenu(player, object)
 end
+
 
 local function OnItemGossipSelect(event, player, object, sender, intid, code)	
     if intid == 999 then
@@ -448,7 +503,7 @@ local function OnItemGossipSelect(event, player, object, sender, intid, code)
     
     if intid == 997 then
         player:GossipClearMenu()
-        player:GossipMenuAddItem(0, "Through channeling the spirits of the underworld, you may allow your demon to take on the forms of its enemies.\n \nTo claim an enemy's form, you must slay it.\n \nEvery unique form claimed increases your morphing skill by 1.\n \nTo claim the form of elite or rare creatures, you need to have a morphing skill of at least "..MorphReqEliteandRare..".\n ", 0, 997)
+        player:GossipMenuAddItem(0, "Through channeling the spirits of the underworld, you may allow your pet to take on the forms of its enemies.\n \nTo claim an enemy's form, you must slay it.\n \nEvery unique form claimed increases your morphing skill by 1.\n \nTo claim the form of elite or rare creatures, you need to have a morphing skill of at least "..MorphReqEliteandRare..".\n ", 0, 997)
         player:GossipMenuAddItem(4, "Go back", 0, 999)
         player:GossipSendMenu(1, player, 99)
         return
@@ -469,7 +524,8 @@ local function OnItemGossipSelect(event, player, object, sender, intid, code)
             if pet then
                 pet:DeMorph()
 				pet:SetScale(1.0)
-                CharDBExecute("UPDATE character_morphs SET active = 0 WHERE guid = " .. player:GetGUIDLow() .. " AND form = " .. pet:GetCreatureFamily())
+				local targetForm = (player:GetClass() == MAGE_CLASS) and WATER_ELEMENTAL_FORM_ID or pet:GetCreatureFamily()
+                CharDBExecute("UPDATE character_morphs SET active = 0 WHERE guid = " .. player:GetGUIDLow() .. " AND form = " .. targetForm)
                 if pet:GetCreatureFamily() == 15 then
                     morph15[guid] = nil
                 elseif pet:GetCreatureFamily() == 16 then
@@ -484,9 +540,11 @@ local function OnItemGossipSelect(event, player, object, sender, intid, code)
                     morph29[guid] = nil
                 elseif pet:GetCreatureFamily() == 30 then
                     morph30[guid] = nil
+				elseif targetForm == WATER_ELEMENTAL_FORM_ID then
+					morph100[guid] = nil
                 end
             else
-                player:SendBroadcastMessage("Your demon is too far away!")
+                player:SendBroadcastMessage("Your pet is too far away!")
             end
         else
             player:SendBroadcastMessage("No demon pet found.")
@@ -556,7 +614,7 @@ local function ShowMorphsPage(player, formId, page)
             player:GossipMenuAddItem(4, "[ Вернуться назад ]", 0, 999)
             player:GossipSendMenu(1, player, 99)
         else
-            player:SendAreaTriggerMessage("У вас еще нет открытых обликов для этого демона!")
+            player:SendAreaTriggerMessage("У вас еще нет открытых обликов для этого пэта!")
             OnPlayerGossipHello(player, player)
         end
     end)
@@ -574,7 +632,7 @@ end
     end
     
     -- Handle demon family selection (15-30)
-    if familyNames[intid] then
+    if familyNames[intid] or intid == WATER_ELEMENTAL_FORM_ID then
         chosenFamily = intid
         ShowMorphsPage(player, intid, 1)
         return
@@ -595,17 +653,15 @@ end
                 break
             end
         end
-        	if pet then
-		summonedPetFamily = pet:GetCreatureFamily()
-		if pet:GetName() == "Infernal" then
-			summonedPetFamily = 30
-		end
-		if summonedPetFamily == chosenFamily then
-            pet:SetDisplayId(intid)
-            pet:SetScale(customDisplayScale[intid] or 1.0)
-        end
+        if pet then
+            local petForm = (player:GetClass() == MAGE_CLASS) and WATER_ELEMENTAL_FORM_ID or pet:GetCreatureFamily()
+            if pet:GetName() == "Infernal" then petForm = 30 end
+            if petForm == chosenFamily then
+                pet:SetDisplayId(intid)
+                pet:SetScale(customDisplayScale[intid] or 1.0)
+            end
 	else
-		player:SendBroadcastMessage("Your demon is too far away!")
+		player:SendBroadcastMessage("Your pet is too far away!")
 	end
 end
 
@@ -616,7 +672,8 @@ CharDBQueryAsync("SELECT name FROM character_morphs WHERE guid = " .. guid .. " 
 	if morphNameResult then
 		morphName = morphNameResult:GetString(0)
 	end
-	player:SendBroadcastMessage("You have morphed your "..familyNames[chosenFamily].." into "..morphName..".")
+    local label = (chosenFamily == WATER_ELEMENTAL_FORM_ID) and "Water Elemental" or familyNames[chosenFamily]
+    player:SendBroadcastMessage("You have morphed your " .. label .. " into " .. morphName .. ".")
 end)
 
 CharDBExecute("UPDATE character_morphs SET active = (form = " .. chosenFamily .. " AND id = " .. intid .. ") WHERE guid = " .. guid .. " AND form = " .. chosenFamily)
@@ -635,6 +692,8 @@ elseif chosenFamily == 29 then
 	morph29[guid] = intid
 elseif chosenFamily == 30 then
 	morph30[guid] = intid
+elseif chosenFamily == WATER_ELEMENTAL_FORM_ID then
+    morph100[guid] = intid
 end
 OnPlayerGossipHello(player, player)
 end
@@ -647,8 +706,10 @@ local function OnPetAddedToWorld(event, player, pet)
     local guid = player:GetGUIDLow()
     local playerName = player:GetName()
     local summonedPetFamily = pet:GetCreatureFamily()
-    local petName = pet:GetName()
-    if petName == "Infernal" then
+    if player:GetClass() == MAGE_CLASS then
+        if not player:HasAura(ETERNAL_WATER_GLYPH_AURA) then return end
+        summonedPetFamily = WATER_ELEMENTAL_FORM_ID
+    elseif pet:GetName() == "Infernal" then
         summonedPetFamily = 30
     end
 
@@ -661,6 +722,7 @@ local function OnPetAddedToWorld(event, player, pet)
     elseif summonedPetFamily == 23 then targetDisplayId = morph23[guid]
     elseif summonedPetFamily == 29 then targetDisplayId = morph29[guid]
     elseif summonedPetFamily == 30 then targetDisplayId = morph30[guid]
+	elseif summonedPetFamily == WATER_ELEMENTAL_FORM_ID then targetDisplayId = morph100[guid]
     end
 
     if targetDisplayId then
@@ -687,6 +749,7 @@ local function OnPetAddedToWorld(event, player, pet)
         elseif summonedPetFamily == 23 then morph23[guid] = dbDisplayId
         elseif summonedPetFamily == 29 then morph29[guid] = dbDisplayId
         elseif summonedPetFamily == 30 then morph30[guid] = dbDisplayId
+        elseif summonedPetFamily == WATER_ELEMENTAL_FORM_ID then morph100[guid] = dbDisplayId
         end
 
         -- Заново получаем живой объект игрока в мире (требование mod-ale)
@@ -708,14 +771,16 @@ end
 
 
 local function OnGossipHello(event, player, object)
-	if player:GetClass() == 9 then
-		player:GossipClearMenu()
-		player:GossipMenuAddItem(0, "I hear you're interested in transforming your demon pets' forms...", 0, 1)
-		player:GossipSendMenu(1, object)
-	else
-		player:SendBroadcastMessage("I only cater to Warlocks.")
-	end
+    local isMage = (player:GetClass() == MAGE_CLASS and player:HasAura(ETERNAL_WATER_GLYPH_AURA))
+    if player:GetClass() == 9 or isMage then
+        player:GossipClearMenu()
+        player:GossipMenuAddItem(0, "I hear you're interested in transforming your pets...", 0, 1)
+        player:GossipSendMenu(1, object)
+    else
+        player:SendBroadcastMessage("I only cater to Warlocks and Mages with Glyph of Eternal Water.")
+    end
 end
+
 
 local function OnGossipSelect(event, player, object, sender, intid, code)
     if intid == 1 then
@@ -792,6 +857,9 @@ local function OnReloadEluna(event)
                                 morph29[guid] = morphId
                             elseif morphForm == 30 then
                                 morph30[guid] = morphId
+							elseif morphForm == WATER_ELEMENTAL_FORM_ID then
+								morph100[guid] = morphId
+
                             end
                         end
                     until not result:NextRow()
@@ -833,6 +901,8 @@ local function OnPlayerLogin(event, player)
                             morph29[guid] = morphId
                         elseif morphForm == 30 then
                             morph30[guid] = morphId
+						elseif morphForm == WATER_ELEMENTAL_FORM_ID then
+							morph100[guid] = morphId
                         end
                     end
                 until not result:NextRow()
@@ -854,6 +924,7 @@ local function OnPlayerLogout(event, player)
     morph29[guid] = nil
     morph30[guid] = nil
     morphIdCache[guid] = nil
+	morph100[guid] = nil
 end
 
 CacheCreatures()
