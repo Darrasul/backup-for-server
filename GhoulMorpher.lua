@@ -7,6 +7,8 @@ local ghoulDisplayList = {
  [7854] = true, -- Горгулья
  [10275] = true, -- Песчанный брут (редкий из катакомб ВЧЗ)
  [10070] = true, -- Сестра горя
+ [5231] = true, -- Солдат плети
+ [10954] = true, -- Солдат плети
  }
 local ghoulScaleList   = {
  [1693] = 1.0, -- Мясник
@@ -14,7 +16,15 @@ local ghoulScaleList   = {
  [7854] = 0.5, -- Горгулья
  [10275] = 1.0, -- Песчанный брут (редкий из катакомб ВЧЗ)
  [10070] = 1.2, -- Сестра горя
+ [5231] = 1.0, -- Солдат плети
  }
+
+local ghoulWeaponList = {
+    [5231] = {753, 1201}, -- Пример парного оружия: {правая_рука, левая_рука}
+    [10954] = 17710,
+    -- [displayId] = itemId,
+	-- [displayId] = {правая_рука, левая_рука},
+}
 
 local function CheckDkAccess(plr)
     if not plr or plr:GetClass() ~= DK_CLASS_ID then return false end
@@ -29,7 +39,26 @@ local function ApplyGhoulModel(pet, dispId)
     if not pet or not dispId then return end
     pet:SetDisplayId(dispId)
     pet:SetScale(ghoulScaleList[dispId] or 1.0)
+
+    local wep = ghoulWeaponList[dispId]
+    if wep then
+        local mainHand, offHand = 0, 0
+        if type(wep) == "table" then
+            mainHand = wep[1] or 0
+            offHand = wep[2] or 0
+        elseif type(wep) == "number" then
+            mainHand = wep
+        end
+
+        if pet.SetEquipmentSlots then
+            pet:SetEquipmentSlots(mainHand, offHand, 0)
+        else
+            pet:SetUInt32Value(56, mainHand)
+            pet:SetUInt32Value(57, offHand)
+        end
+    end
 end
+
 
 local function GetActiveGhoul(plr)
     local petGUID = plr and plr:GetPetGUID()
@@ -139,7 +168,14 @@ local function OnGhoulGossipSelect(event, plr, obj, sender, intid, code)
         if pet then
             pet:DeMorph()
             pet:SetScale(1.0)
+            if pet.SetEquipmentSlots then
+                pet:SetEquipmentSlots(0, 0, 0)
+            else
+                pet:SetUInt32Value(56, 0)
+                pet:SetUInt32Value(57, 0)
+            end
         end
+
         plr:SendBroadcastMessage("|cff00ff00[Облики вурдалака]: Установлен стандартный облик.|r")
         ShowGhoulMenuPage(plr, 1)
         return
