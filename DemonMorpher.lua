@@ -148,6 +148,7 @@ local customDisplayMorphs = {
     [ 15407 ] = 17, -- Сумеречный властитель (женская модель -> Succubus)
 	[10432] = 17, -- Селендра (Succubus)
 	[29053] = 23, -- Пиромант культа Сумеречного Молота (Imp)
+    [ 10955 ] = 17, -- Злобный воспитатель (женская модель -> Succubus)
 }
 
 
@@ -226,7 +227,6 @@ local customElementalEntryMorphs = {
 -- В общую таблицу customDisplayScale просто дописывайте нужные DisplayID элементалей:
 -- [24991] = 0.85,
 
-
 -- [DisplayID] = Scale
 local customDisplayScale = {
 	--		   --
@@ -282,6 +282,7 @@ local customDisplayScale = {
     [10583] = 0.85, -- Spell Eater (Чароед)
     [10584] = 0.7, -- Cobalt Broodling (Детеныш кобальтового дракона)
 }
+
 -- ============================================================================
 -- ШПАРГАЛКА ПО СТАНДАРТНЫМ МАСШТАБАМ ПИТОМЦЕВ ЧЕРНОКНИЖНИКА (creature_template.scale)
 -- Важно: pet:SetScale(X) заменяет родной масштаб питомца на X (1.0 = 100% размер модели в файлах игры)
@@ -294,6 +295,55 @@ local customDisplayScale = {
 -- [30] Infernal (Инфернал): родной scale ~ 1.00 - 1.20 (огромный; для гигантов/големов ставь 0.7 - 0.9)
 -- [19] Doomguard (Ужас):    родной scale ~ 1.00 - 1.20 (огромный; для крупных крылатых ставь 0.7 - 0.9)
 -- ============================================================================
+
+-- Привязка оружия к DisplayID модели (если записи нет — логика оружия не вызывается)
+-- Формат: [DisplayID] = itemId  ИЛИ  [DisplayID] = {mainHandId, offHandId}
+
+local customDisplayWeapon = {
+    -- [displayId] = itemId,
+	-- [displayId] = {правая_рука, левая_рука}, -- только для одноручных\ одноручного + предмет для левой руки\щит
+	[3724] = 873,
+}
+
+local DEFAULT_FELGUARD_WEAPON = 22199 -- Стандартный топор Стража Скверны в 3.3.5a
+
+local function ResetDemonWeapon(pet)
+    if not pet then return end
+    local defaultMain = (pet:GetCreatureFamily() == 29) and DEFAULT_FELGUARD_WEAPON or 0
+
+    if pet.SetEquipmentSlots then
+        pet:SetEquipmentSlots(defaultMain, 0, 0)
+    else
+        pet:SetUInt32Value(56, defaultMain)
+        pet:SetUInt32Value(57, 0)
+    end
+end
+
+local function ApplyDemonMorph(pet, displayId)
+    if not pet or not displayId then return end
+    pet:SetDisplayId(displayId)
+    pet:SetScale(customDisplayScale[displayId] or 1.0)
+
+    local wep = customDisplayWeapon[displayId]
+    if wep then
+        local mainHand, offHand = 0, 0
+        if type(wep) == "table" then
+            mainHand = wep[1] or 0
+            offHand = wep[2] or 0
+        elseif type(wep) == "number" then
+            mainHand = wep
+        end
+
+        if pet.SetEquipmentSlots then
+            pet:SetEquipmentSlots(mainHand, offHand, 0)
+        else
+            pet:SetUInt32Value(56, mainHand)
+            pet:SetUInt32Value(57, offHand)
+        end
+    else
+        ResetDemonWeapon(pet)
+    end
+end
 
 if not (GetCoreName() == "AzerothCore") then
 	print("[Demon Morph Module]: Incompatible core detected. This module only works on AzerothCore as it required RegisterPlayerEvent PLAYER_EVENT_ON_PET_ADDED_TO_WORLD.")
@@ -524,6 +574,7 @@ local function OnItemGossipSelect(event, player, object, sender, intid, code)
             if pet then
                 pet:DeMorph()
 				pet:SetScale(1.0)
+				ResetDemonWeapon(pet)
 				local targetForm = (player:GetClass() == MAGE_CLASS) and WATER_ELEMENTAL_FORM_ID or pet:GetCreatureFamily()
                 CharDBExecute("UPDATE character_morphs SET active = 0 WHERE guid = " .. player:GetGUIDLow() .. " AND form = " .. targetForm)
                 if pet:GetCreatureFamily() == 15 then
@@ -657,8 +708,7 @@ end
             local petForm = (player:GetClass() == MAGE_CLASS) and WATER_ELEMENTAL_FORM_ID or pet:GetCreatureFamily()
             if pet:GetName() == "Infernal" then petForm = 30 end
             if petForm == chosenFamily then
-                pet:SetDisplayId(intid)
-                pet:SetScale(customDisplayScale[intid] or 1.0)
+                ApplyDemonMorph(pet, intid)
             end
 	else
 		player:SendBroadcastMessage("Your pet is too far away!")
@@ -726,8 +776,7 @@ local function OnPetAddedToWorld(event, player, pet)
     end
 
     if targetDisplayId then
-        pet:SetDisplayId(targetDisplayId)
-		pet:SetScale(customDisplayScale[targetDisplayId] or 1.0)
+        ApplyDemonMorph(pet, targetDisplayId)
         return
     end
 
@@ -760,9 +809,7 @@ local function OnPetAddedToWorld(event, player, pet)
         if map then
             local foundPet = map:GetWorldObject(petGuid)
             if foundPet and foundPet:ToCreature() then
-                local creaturePet = foundPet:ToCreature()
-                creaturePet:SetDisplayId(dbDisplayId)
-                creaturePet:SetScale(customDisplayScale[dbDisplayId] or 1.0)
+                ApplyDemonMorph(foundPet:ToCreature(), dbDisplayId)
             end
         end
     end)
