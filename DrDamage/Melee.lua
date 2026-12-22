@@ -149,22 +149,106 @@ local mhMin, mhMax, ohMin, ohMax, rgMin, rgMax = 0, 0, 0, 0, 0, 0
 local mhSpeed, ohSpeed = 2.4, 2.4
 local rgSpeed = 2.8
 
+-- function DrDamage:Melee_InventoryChanged(mhslot, ohslot, rangedslot)
+	-- if mhslot then
+		-- local mh = GetInventoryItemLink("player", 16)
+		-- if mh and GT:SetInventoryItem("player", 16) then
+			-- for i = 3, GT:NumLines() do
+				-- local line = GT:GetLine(i,true)
+				-- line = line and string_match(line,"%d.%d+")
+				-- if line then
+					-- mhSpeed = tonumber((string_gsub(line,",","%.")))
+					-- mhMin, mhMax = string_match(GT:GetLine(i), "(%d+)[^%d]+(%d+)")
+					-- mhMin = tonumber(mhMin) or 0
+					-- mhMax = tonumber(mhMax) or 0
+					-- local nextLine = GT:GetLine(i + 1)
+					-- local addMin, addMax = nextLine and string_match(nextLine, "%+(%d+)[^%d]+(%d+)")
+					-- if addMin and addMax then mhMin, mhMax = mhMin + tonumber(addMin), mhMax + tonumber(addMax) end
+					-- break
+				-- end
+			-- end
+			-- mhType = select(7,GetItemInfo(mh))
+		-- else
+			-- mhType = nil
+			-- mhMin, mhMax = 0, 0
+			-- mhSpeed = UnitAttackSpeed("player")
+		-- end
+	-- end
+	-- if ohslot then
+		-- local oh = GetInventoryItemLink("player", 17)
+		-- if oh and GT:SetInventoryItem("player", 17) then
+			-- for i = 3, GT:NumLines() do
+				-- local line = GT:GetLine(i,true)
+				-- line = line and string_match(line,"%d.%d+")
+				-- if line then
+					-- ohSpeed = tonumber((string_gsub(line,",","%.")))
+					-- ohMin, ohMax = string_match(GT:GetLine(i), "(%d+)[^%d]+(%d+)")
+					-- ohMin = tonumber(ohMin) or 0
+					-- ohMax = tonumber(ohMax) or 0
+					-- local nextLine = GT:GetLine(i + 1)
+					-- local addMin, addMax = nextLine and string_match(nextLine, "%+(%d+)[^%d]+(%d+)")
+					-- if addMin and addMax then ohMin, ohMax = ohMin + tonumber(addMin), ohMax + tonumber(addMax) end
+					-- break
+				-- end
+			-- end
+			-- ohType = select(7,GetItemInfo(oh))
+		-- else
+			-- ohType = nil
+			-- ohSpeed = 2.4
+		-- end
+	-- end
+	-- if rangedslot then
+		-- local ranged = GetInventoryItemLink("player", 18)
+		-- if ranged and GT:SetInventoryItem("player", 18) then
+			-- for i = 3, GT:NumLines() do
+				-- local line = GT:GetLine(i,true)
+				-- line = line and string_match(line,"%d.%d+")
+				-- if line then
+					-- rgSpeed = tonumber((string_gsub(line,",","%.")))
+					-- rgMin, rgMax = string_match(GT:GetLine(i), "(%d+)[^%d]+(%d+)")
+					-- rgMin = tonumber(rgMin) or 0
+					-- rgMax = tonumber(rgMax) or 0
+					-- local nextLine = GT:GetLine(i + 1)
+					-- local addMin, addMax = nextLine and string_match(nextLine, "%+(%d+)[^%d]+(%d+)")
+					-- if addMin and addMax then rgMin, rgMax = rgMin + tonumber(addMin), rgMax + tonumber(addMax) end
+					-- break
+				-- end
+
+
+			-- end
+			-- rgType = select(7,GetItemInfo(ranged))
+		-- else
+			-- rgType = nil
+			-- rgMin, rgMax = 0, 0
+			-- rgSpeed = UnitRangedDamage("player")
+		-- end
+	-- end
+-- end
+
 function DrDamage:Melee_InventoryChanged(mhslot, ohslot, rangedslot)
 	if mhslot then
 		local mh = GetInventoryItemLink("player", 16)
 		if mh and GT:SetInventoryItem("player", 16) then
 			for i = 3, GT:NumLines() do
-				local line = GT:GetLine(i,true)
-				line = line and string_match(line,"%d.%d+")
+				local line = GT:GetLine(i, true)
+				line = line and string_match(line, "%d.%d+")
 				if line then
-					mhSpeed = tonumber((string_gsub(line,",","%.")))
+					mhSpeed = tonumber((string_gsub(line, ",", "%.")))
 					mhMin, mhMax = string_match(GT:GetLine(i), "(%d+)[^%d]+(%d+)")
 					mhMin = tonumber(mhMin) or 0
 					mhMax = tonumber(mhMax) or 0
+					local nextLine = GT:GetLine(i + 1)
+					if nextLine then
+						local addMin, addMax = string_match(nextLine, "%+(%d+)%s*%-%s*(%d+)")
+						if addMin and addMax then
+							mhMin = mhMin + tonumber(addMin)
+							mhMax = mhMax + tonumber(addMax)
+						end
+					end
 					break
 				end
 			end
-			mhType = select(7,GetItemInfo(mh))
+			mhType = select(7, GetItemInfo(mh))
 		else
 			mhType = nil
 			mhMin, mhMax = 0, 0
@@ -175,17 +259,25 @@ function DrDamage:Melee_InventoryChanged(mhslot, ohslot, rangedslot)
 		local oh = GetInventoryItemLink("player", 17)
 		if oh and GT:SetInventoryItem("player", 17) then
 			for i = 3, GT:NumLines() do
-				local line = GT:GetLine(i,true)
-				line = line and string_match(line,"%d.%d+")
+				local line = GT:GetLine(i, true)
+				line = line and string_match(line, "%d.%d+")
 				if line then
-					ohSpeed = tonumber((string_gsub(line,",","%.")))
+					ohSpeed = tonumber((string_gsub(line, ",", "%.")))
 					ohMin, ohMax = string_match(GT:GetLine(i), "(%d+)[^%d]+(%d+)")
 					ohMin = tonumber(ohMin) or 0
 					ohMax = tonumber(ohMax) or 0
+					local nextLine = GT:GetLine(i + 1)
+					if nextLine then
+						local addMin, addMax = string_match(nextLine, "%+(%d+)%s*%-%s*(%d+)")
+						if addMin and addMax then
+							ohMin = ohMin + tonumber(addMin)
+							ohMax = ohMax + tonumber(addMax)
+						end
+					end
 					break
 				end
 			end
-			ohType = select(7,GetItemInfo(oh))
+			ohType = select(7, GetItemInfo(oh))
 		else
 			ohType = nil
 			ohSpeed = 2.4
@@ -195,19 +287,25 @@ function DrDamage:Melee_InventoryChanged(mhslot, ohslot, rangedslot)
 		local ranged = GetInventoryItemLink("player", 18)
 		if ranged and GT:SetInventoryItem("player", 18) then
 			for i = 3, GT:NumLines() do
-				local line = GT:GetLine(i,true)
-				line = line and string_match(line,"%d.%d+")
+				local line = GT:GetLine(i, true)
+				line = line and string_match(line, "%d.%d+")
 				if line then
-					rgSpeed = tonumber((string_gsub(line,",","%.")))
+					rgSpeed = tonumber((string_gsub(line, ",", "%.")))
 					rgMin, rgMax = string_match(GT:GetLine(i), "(%d+)[^%d]+(%d+)")
 					rgMin = tonumber(rgMin) or 0
 					rgMax = tonumber(rgMax) or 0
+					local nextLine = GT:GetLine(i + 1)
+					if nextLine then
+						local addMin, addMax = string_match(nextLine, "%+(%d+)%s*%-%s*(%d+)")
+						if addMin and addMax then
+							rgMin = rgMin + tonumber(addMin)
+							rgMax = rgMax + tonumber(addMax)
+						end
+					end
 					break
 				end
-
-
 			end
-			rgType = select(7,GetItemInfo(ranged))
+			rgType = select(7, GetItemInfo(ranged))
 		else
 			rgType = nil
 			rgMin, rgMax = 0, 0
@@ -215,6 +313,7 @@ function DrDamage:Melee_InventoryChanged(mhslot, ohslot, rangedslot)
 		end
 	end
 end
+
 
 function DrDamage:GetMainhandBase()
 	return mhMin, mhMax
@@ -345,31 +444,39 @@ function DrDamage:GetRageGain( avg, calculation )
 	return (3.75 * (avg / conversion) + 0.5 * (mhSpeed * avgFactor))
 end
 
-function DrDamage:GetMeleeHit(playerLevel, targetLevel, ranged, unarmed)
-	local skill, skillO, hit, hitO
-	if ranged then
-		hit = 95 + GetCombatRatingBonus(7)
-		hitO = hit
-		skill = rgType and UnitRangedAttack("player")
-	else
-		hit = 95 + GetCombatRatingBonus(6)
-		hitO = hit
-		if not (unarmed or (settings.TargetLevel == 0) and UnitIsPlayer("target") or (playerClass == "DRUID" and GetShapeshiftForm() > 0)) then
+-- function DrDamage:GetMeleeHit(playerLevel, targetLevel, ranged, unarmed)
+	-- local skill, skillO, hit, hitO
+	-- if ranged then
+		-- hit = 95 + GetCombatRatingBonus(7)
+		-- hitO = hit
+		-- skill = rgType and UnitRangedAttack("player")
+	-- else
+		-- hit = 95 + GetCombatRatingBonus(6)
+		-- hitO = hit
+		-- if not (unarmed or (settings.TargetLevel == 0) and UnitIsPlayer("target") or (playerClass == "DRUID" and GetShapeshiftForm() > 0)) then
 			-- local mskill, _, oskill = UnitAttackBothHands("player")
 			-- skill = mhType and mskill
 			-- skillO = ohType and oskill
-			local mskill, _, oskill = UnitAttackBothHands("player")
-			skill = mhType and (mskill > 1 and mskill or nil)
-			skillO = ohType and (oskill > 1 and oskill or nil)
+			-- local mskill, _, oskill = UnitAttackBothHands("player")
+			-- skill = mhType and (mskill > 1 and mskill or nil)
+			-- skillO = ohType and (oskill > 1 and oskill or nil)
 
-		end
-	end
-	skill = targetLevel * 5 - (skill or playerLevel * 5)
-	skillO = targetLevel * 5 - (skillO or playerLevel * 5)
-	hit = hit - math_max(-10,math_min(10,skill)) * 0.1 - math_max(0, skill - 10) * 0.4 - math_min(0, skill + 10) * 0.4
-	hitO = hitO - math_max(-10,math_min(10,skillO)) * 0.1 - math_max(0, skillO - 10) * 0.4 - math_min(0, skillO + 10) * 0.4
-	return hit, hitO
+		-- end
+	-- end
+	-- skill = targetLevel * 5 - (skill or playerLevel * 5)
+	-- skillO = targetLevel * 5 - (skillO or playerLevel * 5)
+	-- hit = hit - math_max(-10,math_min(10,skill)) * 0.1 - math_max(0, skill - 10) * 0.4 - math_min(0, skill + 10) * 0.4
+	-- hitO = hitO - math_max(-10,math_min(10,skillO)) * 0.1 - math_max(0, skillO - 10) * 0.4 - math_min(0, skillO + 10) * 0.4
+	-- return hit, hitO
+-- end
+
+function DrDamage:GetMeleeHit(playerLevel, targetLevel, ranged, unarmed)
+    local hit = (ranged and (95 + GetCombatRatingBonus(7)) or (95 + GetCombatRatingBonus(6)))
+    local diff = targetLevel * 5 - playerLevel * 5
+    hit = hit - math_max(-10, math_min(10, diff)) * 0.1 - math_max(0, diff - 10) * 0.4 - math_min(0, diff + 10) * 0.4
+    return hit, hit
 end
+
 
 --Static tables
 local powerTypes = { [0] = L["DPM"], [1] = L["DPR"], [3] = L["DPE"], [6] = L["DPRP"] }
